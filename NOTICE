@@ -1,0 +1,25 @@
+@gils-studio/reading
+Copyright 2026 Gils Studio (Gerrit Weiermann, Nils Stegemann)
+
+This product includes software and models developed by others:
+
+- PaddleOCR PP-OCRv5 models, Copyright PaddlePaddle Authors, Apache License 2.0
+  (https://github.com/PaddlePaddle/PaddleOCR).
+- DocAligner lcnet100 corner model, Copyright DocsaidLab, Apache License 2.0
+  (https://github.com/DocsaidLab/DocAligner).
+
+The Gils hand reader's weights learned from these data sets, credited as their licences ask:
+
+- GNHK: GoodNotes Handwriting Kollection, GoodNotes, CC BY 4.0.
+- German handwriting (fhswf/german_handwriting), Fachhochschule Südwestfalen,
+  Academic Free License 3.0.
+- Szathmary Culinary Manuscripts and Cookbooks, University of Iowa Libraries Special
+  Collections; transcriptions by the volunteers of DIY History
+  (https://diyhistory.lib.uiowa.edu/), used with permission of the University of Iowa
+  Libraries.
+- JCRS medical records, University of Denver, CC BY 4.0 (doi:10.5281/zenodo.4243023).
+- The Revolutionary City, CC BY 4.0 (doi:10.5281/zenodo.15776323).
+- FoNDUE Kunsthistorisches UZH Archivdatenbank, University of Zurich, CC BY 4.0.
+- Handwriting fonts under the SIL Open Font License 1.1.
+
+No transcription or image of these data sets is distributed with this package.

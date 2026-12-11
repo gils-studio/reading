@@ -1,0 +1,74 @@
+{
+  "name": "@gils-studio/reading",
+  "version": "0.7.1",
+  "description": "Reading paper in the browser, on the device: page outline, straightening, text recognition (printed and handwritten) with its layout, PDFs and e-invoices. No network call with your content.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gils-studio/reading.git"
+  },
+  "homepage": "https://github.com/gils-studio/reading#readme",
+  "bugs": "https://github.com/gils-studio/reading/issues",
+  "keywords": [
+    "ocr",
+    "handwriting",
+    "htr",
+    "text-recognition",
+    "document-scanner",
+    "onnx",
+    "paddleocr",
+    "offline",
+    "browser"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./threads": "./src/threads.ts",
+    "./internal/*": "./src/*.ts",
+    "./outline-model.json": "./src/outline-model.json",
+    "./vite": {
+      "types": "./vite.d.mts",
+      "default": "./vite.mjs"
+    },
+    "./assets": {
+      "types": "./scripts/assets.d.mts",
+      "default": "./scripts/assets.mjs"
+    }
+  },
+  "files": [
+    "src",
+    "scripts",
+    "vite.mjs",
+    "vite.d.mts",
+    "!src/**/*.test.*",
+    "!scripts/*.test.*",
+    "NOTICE",
+    "MODELS.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tesseract.js-data/deu": "^1.0.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0",
+    "pdfjs-dist": "^6.5.438",
+    "tesseract.js": "^7.0.0",
+    "tesseract.js-core": "^7.0.0"
+  },
+  "peerDependencies": {
+    "vite": ">=7"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
+  }
+}
