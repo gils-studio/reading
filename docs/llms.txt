@@ -1,0 +1,22 @@
+---
+layout: null
+permalink: /llms.txt
+---
+# {{ site.title }}
+
+> {{ site.description }}
+
+{{ site.title }} is an open-source TypeScript library (Apache-2.0) by Gils Studio for web apps. It finds the sheet of paper in a photo or a live camera frame, straightens it, and reads its printed and handwritten text in Latin script (English, German and other languages written in Latin letters), keeping the layout: columns, rows, headings, and a box and confidence for every run of text. PaddleOCR's models run in Web Workers with ONNX Runtime Web; Gils Studio's own readers for old print and handwriting are fine-tuned on openly licensed data only. All models are served from the app's own origin: no image, text or request goes to a third party, and reading works offline once loaded. It also opens PDFs (text layer or rendered pages), XRechnung and ZUGFeRD invoices, and tells a file's kind by its bytes. It is used in production by the recipe app Brodelbuch (https://brodelbuch.com).
+
+Install: `{{ site.install }}`. It needs a bundler (made for Vite 7 or newer), the models written into the app's public folder with `installReadingAssets`, and the `readingVite()` plugin.
+
+## Docs
+
+{% for item in site.guide %}- [{{ item.title }}]({{ item.url | absolute_url }}): Markdown at https://raw.githubusercontent.com/{{ site.repository }}/main/docs{{ item.url | remove_last: '/' }}.md
+{% endfor %}
+## Source
+
+- Repository: https://github.com/{{ site.repository }}
+- README: https://raw.githubusercontent.com/{{ site.repository }}/main/README.md
+- Models, training data and measurements: https://raw.githubusercontent.com/{{ site.repository }}/main/MODELS.md
+- Licence: Apache-2.0; data sets credited in https://raw.githubusercontent.com/{{ site.repository }}/main/NOTICE

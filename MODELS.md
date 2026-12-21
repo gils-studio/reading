@@ -57,7 +57,7 @@ Letter error per line (edit distance over letters, lower case, lower is better) 
 
 Test sets: GNHK's own test pages (1,905 lines), 1,000 lines each of held-out Denver letters and held-out DIY History books, 1,353 lines of the German set's test split, and 57 English and 29 German lines of photographed printed recipes (few, so rough). One line takes about 33 ms on one CPU core.
 
-Whole pages: 71 public recipe photos (cards, cookbook and magazine pages, screenshots, handwritten notes), read with the `print` set and turned into recipes by a recipe app's own rules. Share of ingredient lines that came out exactly right:
+Whole pages: the test pages of a recipe app (public photos of recipe cards, cookbook and magazine pages and handwritten notes, plus generated printouts and screenshots), read with the `print` set and turned into recipes by the app's own rules. Share of ingredient lines that came out exactly right:
 
 | Pages | Stock print reader + hand reader | Gils print reader + hand reader |
 | --- | ---: | ---: |

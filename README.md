@@ -5,23 +5,25 @@ Read paper in the browser, on the device. A photo, a camera frame or a PDF goes 
 It reads print and handwriting in Latin script (English, German and the other languages Latin script covers), and it was built for the paper people keep at home: letters, invoices, payslips, recipe cards and old cookbooks.
 
 - **Page outline:** a small corner model finds the sheet in a photo or a live camera frame; `straightenPage` cuts it out upright. `measureSharpness` and `GLARE_ABOVE` tell whether a shot is worth keeping.
-- **Text:** PaddleOCR's PP-OCRv5 mobile models (detection, Latin recognition) run in Web Workers with ONNX Runtime Web, with a pool of line readers. A page the reader is unsure of can be read again, line by line, by a handwriting reader, optionally with a letter model and known words from your app. tesseract.js reads where the neural models cannot run.
+- **Text:** PaddleOCR's PP-OCRv5 mobile models (detection, Latin recognition) run in Web Workers with ONNX Runtime Web, with a pool of line readers. A page the reader is unsure of can be read again, line by line, by a handwriting reader, optionally with a letter model and known words from your app. In Chrome with Gemini Nano on the device, unsure lines get a second look by it, still on the device. tesseract.js reads where the neural models cannot run.
 - **Layout:** `text` keeps the page's columns; `cells` gives every run of text with its box, letter size, row and confidence, for apps that read structure from the layout (an ingredient column, a large title, a total at the bottom).
 - **Files:** PDFs through pdf.js (the text layer where there is one, else the pages are read), XRechnung and ZUGFeRD invoice XML, and a file's kind by its bytes.
 
 Used in production by Gils Studio's [Brodelbuch](https://brodelbuch.com) (recipe scan) and fundus (a paper archive).
 
+**Documentation: [gils-studio.github.io/reading](https://gils-studio.github.io/reading/)**: [getting started](https://gils-studio.github.io/reading/getting-started/), [a recipe app from start to end](https://gils-studio.github.io/reading/recipe-app/), [customizing](https://gils-studio.github.io/reading/customizing/), [API](https://gils-studio.github.io/reading/api/), [how it works](https://gils-studio.github.io/reading/how-it-works/).
+
 ## Install
 
 ```sh
-npm install @gils-studio/reading
+npm install github:gils-studio/reading
 ```
 
-The package ships TypeScript source and is compiled by your bundler; it is made for [Vite](https://vite.dev) (7 or newer).
+It goes to npm as `@gils-studio/reading` soon; until then it installs from this repository, under the same name. The package ships TypeScript source and is compiled by your bundler; it is made for [Vite](https://vite.dev) (7 or newer).
 
 ### 1. Serve the models from your origin
 
-The code loads its models and wasm from fixed paths under `/vendor` of your site. Write them into your public folder once after install, and keep the output out of git:
+The code loads its models and wasm from fixed paths under `/vendor` of your site (at the root of your origin, also when the app lives under a sub-path). Write them into your public folder once after install, and keep the output out of git:
 
 ```js
 // scripts/reading-assets.mjs, run from "postinstall"
@@ -74,12 +76,13 @@ Pages are read one after another in workers; `recognize` never blocks the main t
 ### Find and straighten the sheet
 
 ```ts
-import { findOutline, outlinePhoto, straightenPage, measureSharpness } from '@gils-studio/reading'
+import { outlinePhoto, readingImage, recognize, scaleQuad, straightenPage } from '@gils-studio/reading'
 
-const { outline } = await outlinePhoto(photoBlob)     // { corners, score, sure }; corners null when no sheet was found
-if (outline.corners) {
-  const page = await straightenPage(photoBlob, outline.corners)
-  const reading = await recognize(page)
+const { outline, width, height } = await outlinePhoto(photoBlob) // { corners, score, sure, glare, cutOff }; corners in shares, null when no sheet was found
+if (outline.sure && outline.corners) {
+  const corners = scaleQuad(outline.corners, width, height)        // cutting takes pixels
+  const reading = await recognize(await readingImage({ photo: photoBlob, corners, clean: true }))
+  const shown = await straightenPage(photoBlob, corners)          // the flat page as a JPEG
 }
 ```
 
@@ -96,6 +99,8 @@ useLetters(countLetters(textsOfYourApp))   // how letters follow each other in y
 useKnownWords(new Map([['flour', 120], ['sugar', 95]]))   // unknown words are read against these
 ```
 
+Both work on the hand reader's pass only. [Customizing](https://gils-studio.github.io/reading/customizing/) explains how they decide, the engine's settings (`useOcrEngine`), other model sets and a model folder of your own.
+
 ### PDFs and invoices
 
 ```ts
@@ -103,7 +108,8 @@ import { openPdf, invoiceXmlOf, sniffFile } from '@gils-studio/reading'
 
 const kind = await sniffFile(file)        // 'pdf' | 'jpeg' | 'png' | 'webp' | 'heic' | 'xml' | 'unknown'
 const pdf = await openPdf(file)           // pages with their text layer, or images to recognize()
-const xml = await invoiceXmlOf(file)      // an XRechnung, or the ZUGFeRD XML inside a PDF; null if none
+const xml = await invoiceXmlOf(file)      // an XRechnung or other e-invoice XML file; null for any other file
+const inPdf = await pdf.invoiceXml()      // the XML a ZUGFeRD or Factur-X PDF carries
 ```
 
 ## Models

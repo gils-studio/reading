@@ -1,0 +1,133 @@
+---
+layout: default
+home: true
+title: "@gils-studio/reading: on-device OCR for the browser"
+description: "Open-source TypeScript library: find the page in a photo, straighten it and read print and handwriting with the layout kept. On the device, no upload."
+---
+<main id="main">
+  <section class="hero">
+    <div>
+      <p class="kicker">Open source, Apache-2.0 · TypeScript · for web apps</p>
+      <h1>Read paper <em>in the browser.</em></h1>
+      <p class="lead">A library that finds the page in a photo, straightens it and reads its print and handwriting, with the layout kept. Everything runs on the device: no server, no upload, and it works offline once loaded.</p>
+      <div class="actions">
+        <a class="button" href="{{ '/getting-started/' | relative_url }}">Get started</a>
+        <div class="install"><code>{{ site.install }}</code></div>
+      </div>
+    </div>
+    <figure class="hero-art">
+      <svg viewBox="0 0 560 380" role="img" aria-labelledby="art-title art-desc">
+        <title id="art-title">From a photo to text</title>
+        <desc id="art-desc">A photo of a recipe card, its corners found and its lines marked, and next to it the text read from it: Apple cake, 250 g flour, 125 g butter, 3 apples, half a teaspoon of cinnamon, with one word marked as read unsure.</desc>
+        <rect class="art-photo" x="0" y="14" width="304" height="352" rx="18"/>
+        <g transform="rotate(-5 152 190)">
+          <rect x="47" y="47" width="214" height="294" rx="4" fill="#000" opacity=".1"/>
+          <rect class="art-card" x="44" y="42" width="214" height="294" rx="4"/>
+          <g>
+            <rect class="art-hl" x="58" y="64" width="136" height="24" rx="4"/>
+            <rect class="art-hl" x="58" y="104" width="122" height="20" rx="4"/>
+            <rect class="art-hl" x="58" y="128" width="132" height="20" rx="4"/>
+            <rect class="art-hl" x="58" y="152" width="96" height="20" rx="4"/>
+            <rect class="art-hl" x="58" y="176" width="150" height="20" rx="4"/>
+          </g>
+          <rect class="art-stroke" x="64" y="70" width="124" height="12" rx="6"/>
+          <rect class="art-stroke" x="64" y="111" width="30" height="7" rx="3.5"/><rect class="art-stroke" x="100" y="111" width="74" height="7" rx="3.5"/>
+          <rect class="art-stroke" x="64" y="135" width="30" height="7" rx="3.5"/><rect class="art-stroke" x="100" y="135" width="84" height="7" rx="3.5"/>
+          <rect class="art-stroke" x="64" y="159" width="10" height="7" rx="3.5"/><rect class="art-stroke" x="80" y="159" width="68" height="7" rx="3.5"/>
+          <rect class="art-stroke" x="64" y="183" width="34" height="7" rx="3.5"/><rect class="art-stroke" x="104" y="183" width="98" height="7" rx="3.5"/>
+          <rect class="art-stroke" x="64" y="222" width="176" height="6" rx="3" opacity=".5"/>
+          <rect class="art-stroke" x="64" y="240" width="164" height="6" rx="3" opacity=".5"/>
+          <rect class="art-stroke" x="64" y="258" width="180" height="6" rx="3" opacity=".5"/>
+          <rect class="art-stroke" x="64" y="276" width="122" height="6" rx="3" opacity=".5"/>
+          <rect class="art-stroke" x="64" y="294" width="150" height="6" rx="3" opacity=".5"/>
+          <polygon class="art-outline" points="44,42 258,42 258,336 44,336"/>
+          <circle class="art-corner" cx="44" cy="42" r="7"/><circle class="art-corner" cx="258" cy="42" r="7"/>
+          <circle class="art-corner" cx="258" cy="336" r="7"/><circle class="art-corner" cx="44" cy="336" r="7"/>
+        </g>
+        <path class="art-arrow" d="M318 190 H352 M342 180 L353 190 L342 200"/>
+        <rect class="art-out" x="366" y="52" width="194" height="276" rx="14"/>
+        <text class="art-title" x="384" y="92">Apple cake</text>
+        <text class="art-text" x="384" y="130">250 g flour</text>
+        <text class="art-text" x="384" y="156">125 g butter</text>
+        <text class="art-text" x="384" y="182">3 apples</text>
+        <text class="art-text" x="384" y="208">½ tsp cinnamon</text>
+        <path class="art-unsure" d="M436 214 H506"/>
+        <text class="art-text" x="384" y="246" opacity=".7">Peel the apples,</text>
+        <text class="art-text" x="384" y="268" opacity=".7">slice them thin.</text>
+        <path class="art-unsure" d="M384 304 H404"/>
+        <text class="art-note" x="410" y="308">read unsure: check it</text>
+      </svg>
+    </figure>
+  </section>
+
+  <section class="points" aria-label="What it is">
+    <div class="point">
+      <h3>On the device</h3>
+      <p>Code and models come from your own origin. No photo, no text and no request goes to anyone else, so it suits private papers, and it reads offline once loaded.</p>
+    </div>
+    <div class="point">
+      <h3>Print and handwriting</h3>
+      <p>PaddleOCR's models run in Web Workers with ONNX Runtime Web. Our own readers for old print and handwriting were fine-tuned on openly licensed data only.</p>
+    </div>
+    <div class="point">
+      <h3>The layout, not only the text</h3>
+      <p>Columns, rows and headings stay. Every run of text comes with its box, its letter size and how sure the reader was, so your app can tell a title from a list.</p>
+    </div>
+  </section>
+
+  <section class="section split">
+    <div>
+      <h2>A page in a few lines</h2>
+      <p>Hand it a photo, a camera frame or a page of a PDF. Reading runs in workers and never blocks the screen; a page takes a few seconds on a laptop and somewhat longer on a phone.</p>
+      <p><a href="{{ '/getting-started/' | relative_url }}">Set it up in your app</a> or see <a href="{{ '/recipe-app/' | relative_url }}">a whole recipe scanner</a>.</p>
+    </div>
+{% highlight ts %}
+import { recognize, warmReading } from '@gils-studio/reading'
+
+warmReading()                        // models load while the camera opens
+
+const page = await recognize(photo)  // a Blob: photo, frame, scanned page
+page.text                            // the text, columns kept
+page.headings                        // the large lines, top first
+page.cells                           // runs of text with box, size, confidence
+page.legibility.unsure               // where a person should look again
+{% endhighlight %}
+  </section>
+
+  <section class="section">
+    <h2>How well it reads</h2>
+    <p>Letter error per line on writers and books no reader trained on (lower is better). The hand reader reads every line of a page the first reader is unsure of.</p>
+    <div class="table">
+      <table>
+        <thead><tr><th>Test set</th><th class="num">Stock PaddleOCR v5</th><th class="num">Gils hand reader</th></tr></thead>
+        <tbody>
+          <tr><td>English handwriting (GNHK test)</td><td class="num">20.2 %</td><td class="num best">9.7 %</td></tr>
+          <tr><td>German handwriting</td><td class="num">15.0 %</td><td class="num best">4.3 %</td></tr>
+          <tr><td>Handwritten recipe books, 1600–1925</td><td class="num">15.5 %</td><td class="num best">8.6 %</td></tr>
+          <tr><td>Letters, 1900–1950</td><td class="num">36.6 %</td><td class="num best">14.4 %</td></tr>
+          <tr><td>Photographed printed recipes</td><td class="num">1.7 %</td><td class="num best">1.3 %</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>On whole recipe pages read by a recipe app, 94 % of English and 100 % of German printed ingredient lines come out exactly right. Handwritten recipes are still hard: most lines come out close, about one in five exactly right, so the app should let a person check them. <a href="{{ '/models/' | relative_url }}">Every model, its data and its measurements</a>.</p>
+  </section>
+
+  <section class="section">
+    <h2>What is inside</h2>
+    <ul class="inside">
+      <li><strong>Page outline</strong> in a photo or a live camera frame, and the page cut out upright.</li>
+      <li><strong>Shot checks:</strong> sharpness, glare, a page that runs out of the frame.</li>
+      <li><strong>Text recognition</strong> with a pool of line readers; a page read unsure goes to a handwriting reader.</li>
+      <li><strong>Hints from your app:</strong> known words and a letter model make handwriting read better.</li>
+      <li><strong>Layout:</strong> columns, rows, headings, cells with boxes and confidence, turned pages set upright.</li>
+      <li><strong>PDFs</strong> with or without a text layer, <strong>e-invoices</strong> (XRechnung, ZUGFeRD), file kinds by their bytes.</li>
+      <li><strong>Scan looks:</strong> a page as a clean black-and-white or colour scan, with thumbnails.</li>
+      <li><strong>Fallback:</strong> tesseract.js reads where the neural models cannot run.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Made for real paper</h2>
+    <p class="thanks">Gils Studio built it for its own apps: the recipe scan of <a href="https://brodelbuch.com">Brodelbuch</a> and fundus, a paper archive. The hand reader learned from openly licensed handwriting sets and from the Szathmary culinary manuscripts, transcribed by volunteers in DIY History. Our thanks go to the University of Iowa Libraries for letting us use those transcriptions.</p>
+  </section>
+</main>

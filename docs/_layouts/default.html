@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="{{ site.lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {%- if page.home %}
+  {%- assign title = page.title %}
+  {%- else %}
+  {%- assign title = page.title | append: " · " | append: site.title %}
+  {%- endif %}
+  {%- assign description = page.description | default: site.description %}
+  <title>{{ title }}</title>
+  <meta name="description" content="{{ description }}">
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
+  {%- if page.path contains ".md" %}
+  <link rel="alternate" type="text/markdown" href="https://raw.githubusercontent.com/{{ site.repository }}/main/docs/{{ page.path }}">
+  {%- endif %}
+  <link rel="icon" href="{{ '/assets/icon.svg' | relative_url }}" type="image/svg+xml">
+  <meta name="theme-color" content="#f8f6f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#151412" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ site.title }}">
+  <meta property="og:title" content="{{ title }}">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:url" content="{{ page.url | absolute_url }}">
+  <meta property="og:image" content="{{ '/assets/og.png' | absolute_url }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}">
+  {%- if page.home %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "{{ site.title }}",
+    "description": "{{ site.description }}",
+    "url": "{{ '/' | absolute_url }}",
+    "image": "{{ '/assets/og.png' | absolute_url }}",
+    "codeRepository": "https://github.com/{{ site.repository }}",
+    "programmingLanguage": "TypeScript",
+    "runtimePlatform": "Web browser",
+    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+    "inLanguage": "en",
+    "keywords": "OCR, handwriting recognition, document scanner, browser, offline, ONNX, PaddleOCR",
+    "publisher": { "@id": "https://gils-studio.com/#organization", "@type": "Organization", "name": "Gils Studio", "url": "https://gils-studio.com/" },
+    "author": { "@id": "https://gils-studio.com/#organization" }
+  }
+  </script>
+  {%- else %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "{{ site.title }}", "item": "{{ '/' | absolute_url }}" },
+      { "@type": "ListItem", "position": 2, "name": "{{ page.title }}", "item": "{{ page.url | absolute_url }}" }
+    ]
+  }
+  </script>
+  {%- endif %}
+</head>
+<body{% if page.home %} class="home"{% endif %}>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="{{ '/' | relative_url }}" aria-label="{{ site.title }}, home">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="3" width="20" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M11 11h10M11 16h10M11 21h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="9" y="13.4" width="14" height="5.2" rx="1.6" class="mark-hl"/></svg>
+        <span>reading</span>
+      </a>
+      <nav class="top-nav" aria-label="Main">
+        <a href="{{ '/getting-started/' | relative_url }}"{% if page.url == '/getting-started/' %} aria-current="page"{% endif %}>Docs</a>
+        <a href="{{ '/api/' | relative_url }}"{% if page.url == '/api/' %} aria-current="page"{% endif %}>API</a>
+        <a href="{{ '/models/' | relative_url }}"{% if page.url == '/models/' %} aria-current="page"{% endif %}>Models</a>
+        <a href="https://github.com/{{ site.repository }}">GitHub</a>
+      </nav>
+    </div>
+  </header>
+{%- if page.home %}
+{{ content }}
+{%- else %}
+  <div class="doc-wrap">
+    <nav class="side" aria-label="Documentation">
+      <ol>
+        {%- for item in site.guide %}
+        <li><a href="{{ item.url | relative_url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.title }}</a></li>
+        {%- endfor %}
+      </ol>
+    </nav>
+    <main id="main" class="doc">
+      <h1>{{ page.title }}</h1>
+      {%- if page.lead %}
+      <p class="lead">{{ page.lead }}</p>
+      {%- endif %}
+{{ content }}
+      {%- assign index = -1 %}
+      {%- for item in site.guide %}{% if item.url == page.url %}{% assign index = forloop.index0 %}{% endif %}{% endfor %}
+      {%- if index >= 0 %}
+      {%- assign before = index | minus: 1 %}
+      {%- assign after = index | plus: 1 %}
+      <nav class="pager" aria-label="Next and previous page">
+        {%- if index > 0 %}{% assign item = site.guide[before] %}<a class="prev" href="{{ item.url | relative_url }}"><span>Previous</span>{{ item.title }}</a>{% endif %}
+        {%- if after < site.guide.size %}{% assign item = site.guide[after] %}<a class="next" href="{{ item.url | relative_url }}"><span>Next</span>{{ item.title }}</a>{% endif %}
+      </nav>
+      {%- endif %}
+    </main>
+  </div>
+{%- endif %}
+  <footer class="foot">
+    <div class="foot-inner">
+      <p>Apache-2.0 · made by <a href="https://gils-studio.com/">Gils Studio</a> · <a href="https://github.com/{{ site.repository }}">source on GitHub</a></p>
+      <p>Updated {{ site.time | date: "%-d %B %Y" }}</p>
+    </div>
+  </footer>
+  <script src="{{ '/assets/site.js' | relative_url }}" defer></script>
+</body>
+</html>
