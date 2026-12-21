@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ctcDecode, inParallel, cropWidth, detectionSize, flipBox, joinMarks, LINE_HEIGHT, lineImage, lineInput, orientationSample, orientationVote, pageBoxes, readBoxedLines, readLines, scaleBox, textBoxes, toOcrLine, turnRgba, type PaddleModels, type TextBox } from './paddle'
+import { ctcDecode, inClassesOf, inParallel, cropWidth, detectionSize, flipBox, joinMarks, LINE_HEIGHT, lineImage, lineInput, orientationSample, orientationVote, pageBoxes, readBoxedLines, readLines, scaleBox, textBoxes, toOcrLine, turnRgba, type PaddleModels, type TextBox } from './paddle'
 
 /** A probability map with the given rectangles (x, y, w, h) filled at p. */
 function map(width: number, height: number, rects: Array<[number, number, number, number]>, p = 0.9): Float32Array {
@@ -424,5 +424,29 @@ describe('inParallel', () => {
     const order: number[] = []
     await inParallel([1, 2, 3], 0, async (n) => { order.push(n) })
     expect(order).toEqual([1, 2, 3])
+  })
+})
+
+describe('inClassesOf', () => {
+  // from: blank, 'a', 'Ｂ' (fullwidth), '漢', 'b', space; to: blank, 'a', 'b', space
+  const from = ['a', 'Ｂ', '漢', 'b']
+  const to = ['a', 'B', 'b']
+  const reader = (rows: number[][]) => async () => ({ probs: Float32Array.from(rows.flat()), steps: rows.length, classes: rows[0]!.length })
+
+  it('moves each class to the same character of the first list, its NFKC form or space', async () => {
+    const read = inClassesOf(reader([[0.1, 0.6, 0.1, 0, 0.1, 0.1], [0, 0, 0.9, 0, 0, 0.1]]), from, to)
+    const out = await read(new Float32Array(), 0)
+    expect(out.classes).toBe(5)
+    expect(Array.from(out.probs).map((p) => Math.round(p * 100) / 100)).toEqual([0.1, 0.6, 0.1, 0.1, 0.1, 0, 0, 0.9, 0, 0.1])
+    expect(ctcDecode(out.probs, out.steps, out.classes, to).map((c) => c.char).join('')).toBe('aB')
+  })
+
+  it('drops a script the first list lacks and sums each step to 1 again', async () => {
+    const out = await inClassesOf(reader([[0.1, 0, 0, 0.5, 0.4, 0]]), from, to)(new Float32Array(), 0)
+    expect(Array.from(out.probs).map((p) => Math.round(p * 100) / 100)).toEqual([0.2, 0, 0, 0.8, 0])
+  })
+
+  it('refuses a reader whose output does not fit its list', async () => {
+    await expect(inClassesOf(reader([[1, 0, 0]]), from, to)(new Float32Array(), 0)).rejects.toThrow('classes')
   })
 })

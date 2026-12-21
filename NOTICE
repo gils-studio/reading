@@ -3,12 +3,13 @@ Copyright 2026 Gils Studio (Gerrit Weiermann, Nils Stegemann)
 
 This product includes software and models developed by others:
 
-- PaddleOCR PP-OCRv5 models, Copyright PaddlePaddle Authors, Apache License 2.0
+- PaddleOCR PP-OCRv5 and PP-OCRv6 models, Copyright PaddlePaddle Authors, Apache License 2.0
   (https://github.com/PaddlePaddle/PaddleOCR).
 - DocAligner lcnet100 corner model, Copyright DocsaidLab, Apache License 2.0
   (https://github.com/DocsaidLab/DocAligner).
 
-The Gils hand reader's weights learned from these data sets, credited as their licences ask:
+The weights of the Gils print reader and the Gils hand reader learned from these data sets,
+credited as their licences ask (MODELS.md says which reader learned from which):
 
 - GNHK: GoodNotes Handwriting Kollection, GoodNotes, CC BY 4.0.
 - German handwriting (fhswf/german_handwriting), Fachhochschule Südwestfalen,
@@ -20,6 +21,6 @@ The Gils hand reader's weights learned from these data sets, credited as their l
 - JCRS medical records, University of Denver, CC BY 4.0 (doi:10.5281/zenodo.4243023).
 - The Revolutionary City, CC BY 4.0 (doi:10.5281/zenodo.15776323).
 - FoNDUE Kunsthistorisches UZH Archivdatenbank, University of Zurich, CC BY 4.0.
-- Handwriting fonts under the SIL Open Font License 1.1.
+- Handwriting and print fonts under the SIL Open Font License 1.1.
 
 No transcription or image of these data sets is distributed with this package.

@@ -110,9 +110,9 @@ const xml = await invoiceXmlOf(file)      // an XRechnung, or the ZUGFeRD XML in
 
 [MODELS.md](MODELS.md) lists every model, what it learned from, how well it reads and where it comes from. All weights are under Apache-2.0; the data sets they learned from are credited in [NOTICE](NOTICE).
 
-## Train your own reader
+## How the readers were trained
 
-The line reader can be fine-tuned for your own paper with the tools in Brodelbuch's `corpus/rec-model` (PyTorch, one consumer GPU): synthetic lines from fonts, real line crops from openly licensed handwriting sets, and line crops cut by this package's own detection, so training sees what the app feeds the reader. The result is an ONNX file with the same input and character list, which `installReadingAssets` can serve in place of ours.
+The print and hand readers were fine-tuned from PaddleOCR's weights with PyTorch on one consumer GPU: generated lines set in fonts, real line crops from openly licensed handwriting sets, and crops cut by this package's own detection, so training sees what an app feeds the reader. [MODELS.md](MODELS.md) lists the data and the measurements. The training tools are not published yet.
 
 ## Develop
 

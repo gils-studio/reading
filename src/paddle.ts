@@ -498,6 +498,47 @@ export async function readFractions(page: Rgba, box: TextBox, chars: readonly Ct
 export interface CtcChar { char: string, p: number, from: number, to: number }
 
 /**
+ * A recognizer whose classes follow another character list, read as one with `to`'s (brodelbuch#425):
+ * a hand reader fine-tuned from PP-OCRv6 (one list of 18,708 characters) next to a first reader with
+ * the Latin list. Each class goes to the class of the same character in `to` (or of its NFKC form:
+ * fullwidth A is A), blank and space to theirs; a class with none (another script) is dropped and
+ * each step summed to 1 again. The decoders, the known words and the fractions then read its output
+ * as the first reader's.
+ */
+export function inClassesOf(recognize: PaddleModels['recognize'], from: ReadonlyArray<string | null>, to: ReadonlyArray<string | null>): PaddleModels['recognize'] {
+  const index = new Map<string, number>()
+  to.forEach((char, i) => {
+    if (char !== null && !index.has(char)) index.set(char, i + 1)
+  })
+  const target = new Int32Array(from.length + 2).fill(-1)
+  target[0] = 0
+  target[from.length + 1] = to.length + 1
+  from.forEach((char, i) => {
+    if (char === null) return
+    const at = index.get(char) ?? (char === ' ' ? to.length + 1 : index.get(char.normalize('NFKC')))
+    if (at !== undefined) target[i + 1] = at
+  })
+  const classes = to.length + 2
+  return async (input, width) => {
+    const out = await recognize(input, width)
+    if (out.classes !== target.length) throw new Error(`the reader gives ${out.classes} classes, its character list ${target.length}`)
+    const probs = new Float32Array(out.steps * classes)
+    for (let t = 0; t < out.steps; t++) {
+      let sum = 0
+      for (let c = 0; c < out.classes; c++) {
+        const at = target[c]!
+        if (at < 0) continue
+        const p = out.probs[t * out.classes + c]!
+        probs[t * classes + at]! += p
+        sum += p
+      }
+      if (sum > 0) for (let c = 0; c < classes; c++) probs[t * classes + c]! /= sum
+    }
+    return { probs, steps: out.steps, classes }
+  }
+}
+
+/**
  * Greedy CTC decoding of one line's output (steps × classes, softmax): class 0 is blank, 1..n the
  * dictionary, n+1 the space. A repeated class without a blank between is one character. A null
  * entry is a character the app does not read (another script, fundus#133): never chosen.
@@ -649,8 +690,8 @@ export interface PaddleModels {
    */
   reread?: PaddleModels['recognize']
   /**
-   * A recognition model for handwriting with the same character list (brodelbuch#349), loaded on
-   * the first page that needs it: a page read less than HAND_BELOW sure is read again, every line,
+   * A recognition model for handwriting (brodelbuch#349), loaded on the first page that needs it,
+   * giving the classes of `dict` (one with its own list is wrapped in inClassesOf): a page read less than HAND_BELOW sure is read again, every line,
    * by this reader, and that reading is what the page says (`BoxedReading.hand`).
    */
   hand?: () => Promise<PaddleModels['recognize']>

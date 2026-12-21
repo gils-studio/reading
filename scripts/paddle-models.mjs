@@ -7,7 +7,7 @@
 // (`hand`, handwriting, brodelbuch#349). installPaddle writes a set into a folder the app serves
 // (<public>/vendor/paddle for the app's own set, scripts/assets.mjs; other sets only into the
 // corpus bench's site, fundus scripts/corpus.mjs): det.onnx, rec.onnx, reread.onnx, dict.json (the
-// recognition model's character list) and manifest.json (the detection model's own post-processing
+// recognition model's character list), hand-dict.json (a hand reader's own list, when it has another) and manifest.json (the detection model's own post-processing
 // settings, read from its inference.yml, and which classes the decoder may give).
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
@@ -52,31 +52,33 @@ const DOC_ORIENTATION = {
 }
 
 /**
- * Our own fine-tune of the Latin recognizer for old printed recipes (trained in Brodelbuch's
- * corpus/rec-model, brodelbuch#349): the same input and character list as V5_LATIN_REC, whose
- * inference.yml it keeps. The weights come from a registry package, a dependency of this one, as
- * `<revision>.onnx`, pinned by sha256; a new model is a new package version and a new revision.
+ * Our own fine-tune of the Latin recognizer for old printed recipes (brodelbuch#349): the same input
+ * and character list as V5_LATIN_REC, whose inference.yml it keeps. The weights are pinned by sha256
+ * and come from a package of ours (`package`, as `<revision>.onnx`) or a release address (`url`); a
+ * new model is a new revision.
  */
 const PRINT_REC = {
   base: V5_LATIN_REC,
-  package: '@gils/brodelbuch-rec-model',
-  revision: 'brodelbuch-rec-1.1.0',
-  files: { 'inference.onnx': 'b753505a4b4a5005c5de558085e15f90882d9159786d3a319c93068844b98a33', 'inference.yml': V5_LATIN_REC.files['inference.yml'] },
+  url: 'https://github.com/gils-studio/reading/releases/download/models-1/gils-print-1.0.0.onnx',
+  revision: 'gils-print-1.0.0',
+  files: { 'inference.onnx': 'da5cdaa9398cf61b701efc9ea85626f48bca1a18f200b10308db620a6428132b', 'inference.yml': V5_LATIN_REC.files['inference.yml'] },
   /** It reads stacked fractions as fractions, but mostly as ½: read them again by their halves (gils-kit#353). */
   fractions: true,
 }
 
 /**
- * Our reader for handwriting (brodelbuch#349, brodelbuch#425): PRINT_REC fine-tuned further on
- * handwritten lines of many writers (GNHK, a German set, lines set in handwriting fonts; the NOTICE in
- * its package names them). A set with `hand` reads every line of a page again with it when the first
- * reader is unsure of the page; the first reader's confidence still says how hard the page is.
+ * Our reader for handwriting (brodelbuch#349, brodelbuch#425): PP-OCRv6 small recognition fine-tuned
+ * on handwritten lines of many writers (GNHK, a German set, letters and recipe books 1758-1950, lines
+ * set in handwriting fonts; its NOTICE names them), weights stored as float16. It keeps
+ * v6's 18,708 characters, so the set carries hand-dict.json and the worker reads it in the first
+ * reader's classes (`inClassesOf`). A set with `hand` reads every line of a page again with it when
+ * the first reader is unsure of the page; the first reader's confidence still says how hard the page is.
  */
 const HAND_REC = {
-  base: V5_LATIN_REC,
-  package: '@gils/brodelbuch-hand-model',
-  revision: 'brodelbuch-hand-1.0.0',
-  files: { 'inference.onnx': 'f7360ca15c84e4915e313931313550a924f8b0f41fe53e0eefa7b43f52f455c1', 'inference.yml': V5_LATIN_REC.files['inference.yml'] },
+  base: V6_SMALL_REC,
+  url: 'https://github.com/gils-studio/reading/releases/download/models-1/gils-hand-1.0.0.onnx',
+  revision: 'gils-hand-1.0.0',
+  files: { 'inference.onnx': '1204b380c9dc5e8355469d4c3408ab810c3a1b33ad819bea7f5ecf281c5e1582', 'inference.yml': V6_SMALL_REC.files['inference.yml'] },
 }
 
 /** The sets the corpus bench can compare (`--ocr`); APP_SET is the one an app ships unless it names another. */
@@ -85,6 +87,8 @@ export const PADDLE_SETS = {
   paddle: { det: V5_DET, rec: V5_LATIN_REC },
   /** PP-OCRv6_small detection and recognition (one model for 50 languages, 18708 characters). */
   paddle6: { det: V6_SMALL_DET, rec: V6_SMALL_REC },
+  /** PP-OCRv5 mobile detection, our Latin recognizer fine-tuned on old printed recipes (`PRINT_REC`); pages it reads unsure are read again by `HAND_REC`. */
+  print: { det: V5_DET, rec: PRINT_REC, hand: HAND_REC },
 }
 /** Second readers for unsure lines (`--reread`): a recognition model run on the same line input. */
 export const PADDLE_REREAD = {
@@ -117,9 +121,11 @@ export async function installPaddle(name, out, { reread, orient = false, offline
     }
   }
   const dict = characterDict(ymls.rec)
-  for (const role of ['reread', 'hand']) {
-    if (models[role] && JSON.stringify(characterDict(ymls[role])) !== JSON.stringify(dict)) throw new Error(`the ${role} reader needs the same character list as the first`)
-  }
+  if (models.reread && JSON.stringify(characterDict(ymls.reread)) !== JSON.stringify(dict)) throw new Error('the reread reader needs the same character list as the first')
+  // A hand reader with another list (one fine-tuned from PP-OCRv6) brings it along; the worker reads
+  // its output in the first reader's classes (inClassesOf).
+  const handDict = models.hand && JSON.stringify(characterDict(ymls.hand)) !== JSON.stringify(dict) ? characterDict(ymls.hand) : null
+  if (handDict) writeFileSync(join(out, 'hand-dict.json'), JSON.stringify(handDict))
   // PP-OCRv6's list is one for 50 languages; the Latin PP-OCRv5 list is ours already.
   const ownList = models.rec.unified && await cachedFile(V5_LATIN_REC, 'inference.yml', { offline, root })
   const own = ownList ? characterDict(readFileSync(ownList, 'utf8')) : null
@@ -133,6 +139,7 @@ export async function installPaddle(name, out, { reread, orient = false, offline
     ...(models.orient ? { orient: models.orient.revision } : {}),
     // Pages read unsure are read again by this one (brodelbuch#349), loaded with the first of them.
     ...(models.hand ? { hand: models.hand.revision } : {}),
+    ...(handDict ? { handDict: models.hand.revision } : {}),
     // A recognizer that reads stacked fractions, but not which (gils-kit#353): read them again by their halves.
     ...(models.rec.fractions ? { fractions: true } : {}),
     detection: detectionSettings(ymls.det),

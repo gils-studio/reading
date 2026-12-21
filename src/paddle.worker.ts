@@ -7,7 +7,7 @@
  */
 import * as ort from 'onnxruntime-web/wasm'
 import type { OcrLine } from './ocr-lines'
-import { DETECTION_SIDE, lineImage, PAGE_SKEW, readBoxedLines, type DetectionSettings, type Orienting, type OrientationCheck, type PaddleModels, type Stages } from './paddle'
+import { DETECTION_SIDE, inClassesOf, lineImage, PAGE_SKEW, readBoxedLines, type DetectionSettings, type Orienting, type OrientationCheck, type PaddleModels, type Stages } from './paddle'
 import { suspectLine } from './reread'
 import { lettersOf, type LetterCounts, type Letters } from './letters'
 import { wordsOf, type Words } from './words'
@@ -59,7 +59,7 @@ let letters: Letters | undefined
 async function load(): Promise<PaddleModels> {
   const origin = scope.location.origin
   const base = `${origin}/vendor/${folder}`
-  const manifest = await (await fetch(`${base}/manifest.json`)).json() as { complete: boolean, det?: string, rec?: string, reread?: string, orient?: string, hand?: string, detection?: DetectionSettings, fractions?: boolean }
+  const manifest = await (await fetch(`${base}/manifest.json`)).json() as { complete: boolean, det?: string, rec?: string, reread?: string, orient?: string, hand?: string, handDict?: string, detection?: DetectionSettings, fractions?: boolean }
   if (!manifest.complete) throw new Error('the neural OCR models are not part of this build')
   // Each file carries its model's revision: an app's service worker keeps /vendor/ files once fetched,
   // so a build with another model must ask for other addresses, or phones keep reading with the old one.
@@ -99,7 +99,12 @@ async function load(): Promise<PaddleModels> {
     dict,
     ...(handRevision
       ? {
-          hand: () => (hand ??= ort.InferenceSession.create(file('hand.onnx', handRevision), options).then(recognizer).catch((error: unknown) => {
+          hand: () => (hand ??= ort.InferenceSession.create(file('hand.onnx', handRevision), options).then(recognizer).then(async (read) => {
+            // A hand reader with its own character list (hand-dict.json) is read in the first reader's classes.
+            if (!manifest.handDict) return read
+            const own = await (await fetch(file('hand-dict.json', manifest.handDict))).json() as Array<string | null>
+            return inClassesOf(read, own, dict)
+          }).catch((error: unknown) => {
             hand = null
             throw error
           })),

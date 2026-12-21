@@ -1,5 +1,5 @@
 {
-  "file": "lcnet100.onnx",
-  "sha256": "f4117b786e3a18470f3865c93f3c2bd69d9b998edd60f385574a5c665e79594e",
-  "url": "https://github.com/DocsaidLab/DocAligner/releases/download/1.1.1/lcnet100_h_e_bifpn_256_fp32.onnx"
+  "file": "fundus-corners-1.0.0.onnx",
+  "sha256": "95183a17b7954416f85e09c8ff45a94b635e9ff892cefcef8b2fd24b4005ddfd",
+  "url": "https://github.com/gils-studio/reading/releases/download/models-1/fundus-corners-1.0.0.onnx"
 }
