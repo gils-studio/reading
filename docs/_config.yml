@@ -14,8 +14,9 @@ kramdown:
   auto_ids: true
 plugins:
   - jekyll-sitemap
-# Until the package is on npm, it installs from its GitHub repository.
-install: npm install github:gils-studio/reading
+# Until the package is on npm, it installs from its GitHub repository; npm 12 and newer need
+# --allow-git for that (getting-started.md says how to keep it in .npmrc).
+install: npm install --allow-git=root github:gils-studio/reading
 guide:
   - { title: Getting started, url: /getting-started/ }
   - { title: A recipe app, url: /recipe-app/ }

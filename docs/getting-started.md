@@ -9,8 +9,11 @@ You need a web app built by a bundler. The package ships TypeScript source, and 
 ## 1. Install
 
 ```sh
-{{ site.install }}
+echo "allow-git=root" >> .npmrc
+npm install github:gils-studio/reading
 ```
+
+Until the package is on npm it installs from its GitHub repository. npm 12 and newer install nothing from a git repository unless the project allows it, and the line in `.npmrc` allows it for the packages your own `package.json` names, so later installs work too. Older npm versions install from git without it.
 
 It brings ONNX Runtime Web, pdf.js and tesseract.js with it. Nothing else is needed at run time.
 

@@ -16,10 +16,11 @@ Used in production by Gils Studio's [Brodelbuch](https://brodelbuch.com) (recipe
 ## Install
 
 ```sh
+echo "allow-git=root" >> .npmrc
 npm install github:gils-studio/reading
 ```
 
-It goes to npm as `@gils-studio/reading` soon; until then it installs from this repository, under the same name. The package ships TypeScript source and is compiled by your bundler; it is made for [Vite](https://vite.dev) (7 or newer).
+It goes to npm as `@gils-studio/reading` soon; until then it installs from this repository, under the same name. npm 12 and newer install nothing from a git repository unless the project allows it: `allow-git=root` in the project's `.npmrc` allows it for the packages your own `package.json` names. The package ships TypeScript source and is compiled by your bundler; it is made for [Vite](https://vite.dev) (7 or newer).
 
 ### 1. Serve the models from your origin
 
