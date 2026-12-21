@@ -13,6 +13,12 @@ Entry points:
 - `@gils-studio/reading/outline-model.json`: which page outline model is pinned.
 - `@gils-studio/reading/internal/*`: the pure steps (`letters`, `words`, `paddle`, `layout`, …), for tools and tests; no stability promise.
 
+Everything on this page comes from `@gils-studio/reading` itself, apart from the last two sections, which name their own entry point:
+
+```ts
+import { recognize, useOcrEngine, outlinePhoto } from '@gils-studio/reading'
+```
+
 ## Reading a page
 
 ### `recognize(image, onProgress?, wanted?)`

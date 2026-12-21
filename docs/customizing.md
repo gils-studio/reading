@@ -29,7 +29,7 @@ With the `print` set, a page whose share of surely read letters is below 0.75 is
 
 ## Hints for handwriting
 
-Both hints change how the hand reader decodes its letter probabilities. They apply to the hand reader's pass only (with the `print` set, on pages read less than 75 % sure); the first reader and printed pages are not touched. Each call replaces the previous hint and holds for every page read after it.
+Both hints change how the hand reader decodes its letter probabilities. They apply to the hand reader's pass only (with the `print` set, on pages read less than 75 % sure); the first reader and printed pages are not touched. Each call replaces the previous hint and holds for every page read after it. `useKnownWords`, `useLetters` and `countLetters` come from `@gils-studio/reading`; [A recipe app](../recipe-app/) builds both hints from a word list.
 
 ### Known words
 
@@ -64,11 +64,15 @@ The package corrects only where the picture backs the change: both hints choose 
 
 ## Engine settings
 
+`useOcrEngine(engine, options?)` comes from the package's main entry. Call it once at start, before the first page; without it the package reads with `'auto'` and the defaults below.
+
 ```ts
-useOcrEngine(engine: 'auto' | 'paddle' | 'tesseract', options?: EngineOptions): Promise<void>
+import { useOcrEngine } from '@gils-studio/reading'
+
+await useOcrEngine('paddle', { side: 2400 })
 ```
 
-`engine` picks who reads: `auto` (default) reads with the neural models and falls back to tesseract.js where they cannot run; `paddle` uses the neural models only and fails instead; `tesseract` uses tesseract.js only. Call it before the first page; settings marked "first page" take effect only then.
+`engine` picks who reads: `auto` (default) reads with the neural models and falls back to tesseract.js where they cannot run; `paddle` uses the neural models only and fails instead; `tesseract` uses tesseract.js only. Settings marked "first page" take effect only when the call comes before the first page is read.
 
 | Option | Default | What it does |
 | --- | --- | --- |
@@ -95,6 +99,8 @@ await installPaddle('paddle6', 'public/vendor/paddle6', { reread: 'medium6', ori
 ```
 
 ```ts
+import { useOcrEngine } from '@gils-studio/reading'
+
 await useOcrEngine('paddle', { models: 'paddle6', orienting: 'model' })
 ```
 

@@ -39,7 +39,7 @@ await installReadingAssets('public')
 | `/vendor/embed/ort` | ONNX Runtime's threaded wasm | about 14 MB |
 | `/vendor/tesseract` | tesseract.js and German and English data (fallback) | about 16 MB |
 
-Models are downloaded once per machine from their pinned sources, checked against their sha256 and cached in `node_modules/.cache/gils-reading`. Options: `{ tesseract: false }` leaves the fallback out (then call `useOcrEngine('paddle')`); `{ set: 'print' }` picks the reader for old print with the handwriting pass (see [MODELS.md](MODELS.md)); `{ offline: true }` never downloads, for builds without network.
+Models are downloaded once per machine from their pinned sources, checked against their sha256 and cached in `node_modules/.cache/gils-reading`. Options: `{ tesseract: false }` leaves the fallback out (then call `useOcrEngine('paddle')` from `@gils-studio/reading` before the first page, see [engine settings](https://gils-studio.github.io/reading/customizing/#engine-settings)); `{ set: 'print' }` picks the reader for old print with the handwriting pass (see [MODELS.md](MODELS.md)); `{ offline: true }` never downloads, for builds without network.
 
 A service worker should keep `/vendor/` for offline use. Fetch `/vendor/paddle/manifest.json` network first: model file addresses carry their revision, so a new model version is a new address.
 

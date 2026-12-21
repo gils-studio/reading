@@ -56,7 +56,7 @@ The options of `installReadingAssets(publicDir, options)`:
 | Option | Default | What it does |
 | --- | --- | --- |
 | `set` | `'paddle'` | Which reader to install. `'print'` adds the readers for old print and handwriting ([Models](../models/)). |
-| `tesseract` | `true` | `false` leaves the tesseract.js fallback out (16 MB less). Then call `useOcrEngine('paddle')` in the app. |
+| `tesseract` | `true` | `false` leaves the tesseract.js fallback out (16 MB less). Then call `useOcrEngine('paddle')` from `@gils-studio/reading` in the app, before the first page ([engine settings](../customizing/#engine-settings)). |
 | `offline` | `false` | Never download; a model missing from the cache leaves that engine off in this build. For builds without network. |
 | `root` | `'.'` | The folder whose `node_modules/.cache` keeps the downloads. |
 

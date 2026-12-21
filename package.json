@@ -1,6 +1,6 @@
 {
   "name": "@gils-studio/reading",
-  "version": "0.9.4",
+  "version": "0.9.5",
   "description": "Reading paper in the browser, on the device: page outline, straightening, text recognition (printed and handwritten) with its layout, PDFs and e-invoices. No network call with your content.",
   "license": "Apache-2.0",
   "type": "module",
