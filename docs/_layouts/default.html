@@ -69,7 +69,7 @@
         <span>reading</span>
       </a>
       <nav class="top-nav" aria-label="Main">
-        <a href="{{ '/getting-started/' | relative_url }}"{% if page.url == '/getting-started/' %} aria-current="page"{% endif %}>Docs</a>
+        <a href="{{ '/getting-started/' | relative_url }}"{% if page.url == '/getting-started/' %} aria-current="page"{% elsif page.home != true and page.url != '/api/' and page.url != '/models/' %} aria-current="true"{% endif %}>Docs</a>
         <a href="{{ '/api/' | relative_url }}"{% if page.url == '/api/' %} aria-current="page"{% endif %}>API</a>
         <a href="{{ '/models/' | relative_url }}"{% if page.url == '/models/' %} aria-current="page"{% endif %}>Models</a>
         <a href="https://github.com/{{ site.repository }}">GitHub</a>

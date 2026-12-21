@@ -85,7 +85,7 @@ img, svg { max-width: 100%; }
   font-size: 0.95rem; transition: background 0.15s, color 0.15s;
 }
 .top-nav a:hover { color: var(--ink); background: var(--sunk); }
-.top-nav a[aria-current="page"] { color: var(--ink); background: var(--sunk); }
+.top-nav a[aria-current] { color: var(--ink); font-weight: 600; }
 @media (max-width: 30rem) {
   .top-inner { padding: 0.6rem 0.9rem; gap: 0.5rem; }
   .top-nav { gap: 0; flex-wrap: nowrap; }
@@ -176,24 +176,30 @@ img, svg { max-width: 100%; }
   display: grid; grid-template-columns: 1fr; gap: 0 3rem;
 }
 @media (min-width: 60rem) { .doc-wrap { grid-template-columns: 13rem minmax(0, 1fr); } }
-/* On narrow screens the chapters are one row that scrolls sideways. */
+/* The chapters: on narrow screens a tab row that scrolls sideways, the open one underlined on the
+   row's line; on wide screens a list along a line, the open one marked on that line. */
 .side { min-width: 0; }
 .side ol {
-  list-style: none; margin: 0 -1.25rem; padding: 0.9rem 1.25rem 0.5rem; display: flex; gap: 0.25rem;
+  list-style: none; margin: 0 -1.25rem; padding: 0.4rem 0.55rem 0; display: flex;
   position: relative; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line);
 }
 .side ol::-webkit-scrollbar { display: none; }
 .side li { flex: none; }
+.side a {
+  position: relative; display: block; color: var(--muted); text-decoration: none;
+  padding: 0.7rem 0.7rem 0.75rem; font-size: 0.97rem; transition: color 0.15s;
+}
+.side a:hover { color: var(--ink); }
+.side a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+.side a[aria-current="page"]::after {
+  content: ""; position: absolute; left: 0.7rem; right: 0.7rem; bottom: 0; height: 2px; background: var(--accent);
+}
 @media (min-width: 60rem) {
   .side { position: sticky; top: 4.5rem; align-self: start; padding-top: 2.5rem; }
-  .side ol { display: block; margin: 0; padding: 0; border: 0; overflow: visible; }
+  .side ol { display: block; margin: 0; padding: 0; border: 0; border-left: 1px solid var(--line); overflow: visible; }
+  .side a { padding: 0.45rem 1rem; }
+  .side a[aria-current="page"]::after { left: -1px; right: auto; top: 0.35rem; bottom: 0.35rem; width: 2px; height: auto; }
 }
-.side a {
-  display: block; color: var(--muted); text-decoration: none; padding: 0.4rem 0.75rem; border-radius: var(--radius-s); font-size: 0.97rem;
-}
-.side a:hover { color: var(--ink); background: var(--sunk); }
-.side a[aria-current="page"] { color: var(--ink); background: var(--surface); box-shadow: inset 0 -2px 0 var(--accent); }
-@media (min-width: 60rem) { .side a[aria-current="page"] { box-shadow: inset 3px 0 0 var(--accent); } }
 .doc { min-width: 0; max-width: 46rem; padding: 2rem 0 4rem; }
 @media (min-width: 60rem) { .doc { padding-top: 2.5rem; } }
 .doc h1 { font: 600 clamp(2.1rem, 5vw, 3rem)/1.1 var(--serif); letter-spacing: -0.015em; margin: 0 0 1rem; }
@@ -238,7 +244,7 @@ figure.highlight pre { margin: 0; }
 
 table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
 .table { overflow-x: auto; margin: 1.2rem 0; border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--surface); }
-.doc table { display: block; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--surface); margin: 1.2rem 0; }
+.doc table { display: block; width: fit-content; max-width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--surface); margin: 1.2rem 0; }
 th, td { text-align: left; padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-weight: 600; background: var(--sunk); }
 tr:last-child td { border-bottom: 0; }
